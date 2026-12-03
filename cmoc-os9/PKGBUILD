@@ -7,17 +7,17 @@ _machine=m6809
 _target=${_machine}-unknown
 
 pkgname=${_realname}
-pkgver=r257.28e1786
+pkgver=r316.6e8da95
 pkgrel=1
 pkgdesc="CMOC C Library support for OS-9/NitrOS-9"
 arch=('i686' 'x86_64')
-url='https://github.com/tlindner/cmoc_os9'
+url='https://github.com/nitros9project/nitros9-c-libs'
 license=('custom')
 groups=("${_target}-toolchain")
 makedepends=('git' 'cmoc')
 options=('!strip')
 install=
-source=('git+https://github.com/tlindner/cmoc_os9.git')
+source=('git+https://github.com/nitros9project/nitros9-c-libs')
 sha256sums=('SKIP')
 
 pkgver() {
