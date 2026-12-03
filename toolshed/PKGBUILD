@@ -7,7 +7,7 @@ _target=${_machine}-unknown
 
 pkgname=${_realname}
 conflicts=(${_realname}-hg)
-pkgver=2.6.1+r946.g9b8ac74
+pkgver=2.7.0+r1013.g9999ad4
 pkgrel=1
 pkgdesc="Utilities for Tandy Color Computer and Dragon microcomputers cross-development"
 arch=('i686' 'x86_64')
