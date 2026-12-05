@@ -3,7 +3,7 @@
 _realname=xroar
 pkgbase=mingw-w64-${_realname}
 pkgname=(${MINGW_PACKAGE_PREFIX}-${_realname})
-pkgver=1.12.1
+pkgver=1.13.1
 pkgrel=1
 _sourcedir=${_realname}-${pkgver}
 pkgdesc="Color Computer 1/2/3 emulator (mingw-w64)"
@@ -24,7 +24,7 @@ makedepends=(
 checkdepends=()
 options=('!strip')
 source=("https://www.6809.org.uk/xroar/dl/xroar-${pkgver}.tar.gz")
-sha256sums=('ba525225fbd732c4dbf2cbb571dc9d2810fd9dcedf0482133cf637e2eef61f88')
+sha256sums=('75251696df8053d2fd6c02c30fc6f02506f074dbf9cc2fc6eaf2183a3739be7c')
 
 prepare() {
   cd "${srcdir}/${_sourcedir}"
