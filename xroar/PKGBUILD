@@ -5,7 +5,7 @@ _realname=xroar
 pkgbase=${_realname}
 pkgname=(${_realname})
 pkgver=1.13.1
-pkgrel=1
+pkgrel=3
 _sourcedir=${_realname}-${pkgver}
 pkgdesc="Color Computer 1/2/3 emulator"
 arch=('i686' 'x86_64')
@@ -22,49 +22,37 @@ makedepends=(
 )
 checkdepends=()
 options=('!strip')
-source=("https://www.6809.org.uk/xroar/dl/xroar-${pkgver}.tar.gz"
-        '002-Disable-OPENGL-files.patch')
-sha256sums=('75251696df8053d2fd6c02c30fc6f02506f074dbf9cc2fc6eaf2183a3739be7c'
-            '5d2f6b1d09346331eeffdde3edbeda05203cff7ac714fb482eda045d136231f0')
+source=("https://www.6809.org.uk/xroar/dl/xroar-${pkgver}.tar.gz")
+sha256sums=('75251696df8053d2fd6c02c30fc6f02506f074dbf9cc2fc6eaf2183a3739be7c')
 prepare() {
   cd "${srcdir}/${_sourcedir}"
 
-  patch -p1 -i ${srcdir}/002-Disable-OPENGL-files.patch
+  #patch -p1 -i ${srcdir}/003-load-OpenGL-framebuffer-functions.patch
 
   # Add missing mingw libraries of uuid, ole32 and regex
   sed --in-place 's|MINGW_LIBS="-lmingw32 -lwinmm -mwindows -lws2_32 -lcomctl32"|MINGW_LIBS="-lmingw32 -lwinmm -mwindows -lws2_32 -lcomctl32 -luuid -lole32 -lregex"|' configure
-
-  # Attempt at build fix of vo_opengl.c; it failed because of linking issues
-  #sed --in-place 's|#ifdef WINDOWS32|#if 1|' src/vo_opengl.h
-
-  ### The following almost worked; but, seemed to have missing headers and linking errors on _open_osfhandle
-  ## Fix build errors from src/Makefile.am edit
-  #sed --in-place 's|_O_TEXT|O_TEXT|' src/windows32/guicon.c
-  #sed --in-place 's|#include <winuser.h>|//#include <winuser.h>|' src/windows32/xroar.rc
-  #sed --in-place 's|#include <commctrl.h>|//#include <commctrl.h>|' src/windows32/xroar.rc
-  ##
-  #sed --in-place 's|if MINGW|if !X11|' src/Makefile.am
 }
 
 build() {
   cd "${srcdir}/${_sourcedir}"
 
-  echo "CC := $CC"
+  # added to ensure sdl3 is used: --without-sdl2 --with-sdl3
+  # added to prevent gtk related code from being built: --without-gtk2 --without-gtk3 --without-gtkgl
+  # added to prevent run-time error or message: --enable-filereq-cli --without-opengl
 
   ac_cv_func_malloc_0_nonnull=yes ac_cv_func_realloc_0_nonnull=yes \
-  ./configure --enable-coco3 -verbose \
+  ./configure -verbose \
     --build=${MSYSTEM_CHOST} \
     --prefix=${MSYSTEM_PREFIX} \
-    --with-libpng \
-    --enable-sdltest \
-    --without-sdl2 --enable-mc10 --enable-coco3 \
-    --without-gtk3 --without-gtk2 --without-gtkgl \
-    --enable-filereq-cli --without-alsa \
-    --without-oss --without-pulse --without-joydev
+    --without-gtk2 --without-gtk3 --without-gtkgl \
+    --with-libpng --with-zlib --with-sndfile \
+    --without-sdl2 --with-sdl3 \
+    --enable-sdltest --enable-ui-sdl \
+    --enable-filereq-cli --without-opengl \
+    --enable-dragon --enable-coco3
+
   make clean
-  echo "GL_CFLAGS := $GL_CFLAGS"
-  echo "GL_LIBS := $GL_LIBS"
-  echo "LDFLAGS := $LDFLAGS"
+
   make -j1
 }
 
@@ -83,5 +71,5 @@ package() {
   install -Dm644 -t "$pkgdir${MSYSTEM_PREFIX}/share/doc/${_realname}" README
   cd doc
   install -Dm644 -t "$pkgdir${MSYSTEM_PREFIX}/share/doc/${_realname}" xroar-example.conf
-  #install -Dm644 -t "$pkgdir${MSYSTEM_PREFIX}/share/doc/${_realname}" xroar.pdf
+  install -Dm644 -t "$pkgdir${MSYSTEM_PREFIX}/share/doc/${_realname}" xroar-man.html
 }
